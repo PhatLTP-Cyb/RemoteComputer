@@ -1,0 +1,48 @@
+% !TEX root = ../main.tex
+
+\chapter{Tổng kết, Khó khăn và Hướng phát triển}
+\label{ch:tongket}
+
+\section{Những khó khăn và Thách thức trong quá trình thực hiện}
+Trong quá trình nghiên cứu và xây dựng ứng dụng điều khiển máy tính từ xa, nhóm thực hiện đã gặp phải nhiều khó khăn cả về mặt kỹ thuật lập trình lẫn môi trường phát triển. Dưới đây là các vấn đề chính đã gặp phải:
+
+\subsection{Hạn chế trong việc tìm kiếm tài liệu và hỗ trợ từ AI}
+Do đặc thù của đồ án là xây dựng ứng dụng có tính năng tương tự như các phần mềm gián điệp (Keylog, chụp màn hình ngầm, điều khiển từ xa), nhóm đã gặp rất nhiều trở ngại trong việc tra cứu thông tin:
+\begin{itemize}
+    \item \textbf{Cơ chế kiểm duyệt của AI:} Các công cụ hỗ trợ lập trình hiện đại (như ChatGPT, Gemini, Copilot) thường nhận diện các đoạn mã xử lý Keylogger hoặc Reverse Shell là "mã độc" hoặc "hành vi nguy hiểm". Do đó, các công cụ này thường từ chối cung cấp mã nguồn mẫu hoặc đưa ra các giải pháp bị hạn chế tính năng để tuân thủ chính sách an toàn thông tin.
+    \item \textbf{Khan hiếm tài liệu chính thống:} Các tài liệu hướng dẫn chuyên sâu về Hooking (bắt sự kiện hệ thống) thường ít được chia sẻ công khai trên các diễn đàn lập trình thông thường do tính nhạy cảm của vấn đề.
+\end{itemize}
+
+\subsection{Vấn đề can thiệp sâu hệ thống và xung đột Driver}
+Để thực hiện các chức năng như Keylogger toàn cục (Global Hook) hoặc chặn thao tác chuột/phím, ứng dụng cần can thiệp sâu vào các hàm API của Windows (như \texttt{SetWindowsHookEx}). Điều này dẫn đến các rủi ro nghiêm trọng về tính ổn định hệ thống:
+\begin{itemize}
+    \item \textbf{Lỗi "mượn" tài nguyên không trả (Resource Leak):} Trong quá trình thử nghiệm, nếu ứng dụng bị crash hoặc tắt đột ngột mà chưa kịp gọi hàm hủy đăng ký (Unhook), các Driver bàn phím và chuột của máy tính mục tiêu sẽ bị treo. Hệ điều hành vẫn đợi phản hồi từ ứng dụng (đã chết), dẫn đến tình trạng "mất Driver" tạm thời (liệt phím/chuột hoàn toàn), buộc phải khởi động lại máy cứng.
+    \item \textbf{Màn hình xanh (BSOD):} Việc thao tác sai với bộ nhớ hoặc các luồng cấp thấp đôi khi gây ra lỗi ngoại lệ không được xử lý, dẫn đến màn hình xanh chết chóc trên máy thử nghiệm.
+\end{itemize}
+
+\subsection{Sự ngăn chặn của phần mềm Diệt virus (Antivirus)}
+Do cơ chế hoạt động của ứng dụng (mở cổng lắng nghe, tự động chụp ảnh, ghi phím), Windows Defender và các phần mềm diệt virus thường xuyên nhận diện nhầm ứng dụng là Trojan/Malware và tự động xóa file thực thi (exe) ngay khi vừa biên dịch xong.
+\begin{itemize}
+    \item \textbf{Khắc phục tạm thời:} Nhóm phải tắt Real-time Protection trong quá trình phát triển, điều này gây rủi ro bảo mật cho máy lập trình viên.
+\end{itemize}
+
+\subsection{Vấn đề về độ trễ (Latency) trong môi trường mạng}
+Mặc dù hoạt động tốt trong mạng LAN, nhưng việc truyền tải hình ảnh màn hình liên tục (Video Streaming) chiếm dụng băng thông rất lớn.
+\begin{itemize}
+    \item Khi mạng không ổn định, hình ảnh gửi về Client bị giật (lag), độ trễ có thể lên tới 2-3 giây, gây khó khăn cho việc điều khiển chuột chính xác.
+    \item Thuật toán nén ảnh hiện tại chưa tối ưu hóa tốt cho việc truyền tải qua Internet (WAN).
+\end{itemize}
+
+\section{Kết luận}
+Đồ án "Xây dựng ứng dụng điều khiển máy tính từ xa" đã hoàn thành được các mục tiêu cơ bản đề ra ban đầu. Nhóm đã xây dựng thành công mô hình Client-Server hoạt động ổn định trên nền tảng .NET, thực hiện được các chức năng cốt lõi như: quản lý tiến trình, giám sát bàn phím, chụp màn hình và điều khiển nguồn.
+
+Qua đồ án này, nhóm đã nắm vững kiến thức về lập trình mạng (Socket TCP/IP), kỹ thuật đa luồng (Multi-threading) và cách thức tương tác với Windows API. Đồng thời, nhóm cũng rút ra được nhiều kinh nghiệm quý báu trong việc xử lý lỗi hệ thống và tối ưu hóa hiệu năng ứng dụng.
+
+\section{Hướng phát triển trong tương lai}
+Để ứng dụng có thể triển khai trong thực tế và cạnh tranh với các phần mềm thương mại, nhóm đề xuất các hướng cải tiến sau:
+\begin{enumerate}
+    \item \textbf{Mã hóa dữ liệu:} Tích hợp giao thức SSL/TLS để mã hóa toàn bộ dữ liệu truyền đi, ngăn chặn việc bị nghe lén (Sniffing) trong môi trường mạng.
+    \item \textbf{Tối ưu thuật toán nén ảnh:} Sử dụng các codec video chuyên dụng (như H.264) thay vì gửi từng khung hình ảnh JPEG để giảm băng thông và độ trễ.
+    \item \textbf{Cơ chế vượt tường lửa (NAT Traversal):} Nghiên cứu kỹ thuật "NAT Punching" hoặc sử dụng Server trung gian (Relay Server) để cho phép điều khiển máy tính qua Internet mà không cần mở cổng (Port Forwarding).
+    \item \textbf{Xây dựng Driver ảo:} Thay vì dùng Hooking cấp ứng dụng (User-mode), nghiên cứu viết Driver ảo (Kernel-mode) để tăng tính ổn định và tránh bị Antivirus phát hiện.
+\end{enumerate}

@@ -1,0 +1,27 @@
+# .NET
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+Publish/
+BuildExe/
+BuildFinal/
+*.exe
+*.dll
+*.pdb
+*.user
+.vs/
+*.suo
+*.cache
+
+# LaTeX
+*.aux
+*.log
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*.toc
+*.run.xml
+*.bcf
+*.blg
+*.bbl
+*.out

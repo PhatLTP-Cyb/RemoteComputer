@@ -1,0 +1,244 @@
+% !TEX root = ../main.tex
+
+\chapter{Phân tích, Thiết kế và Kết quả}
+\label{ch:thietke}
+
+\section{Phân tích yêu cầu hệ thống}
+\subsection{Yêu cầu chức năng}
+Hệ thống được thiết kế để đáp ứng các chức năng chính sau:
+\begin{itemize}
+    \item \textbf{Kết nối:} Client phải kết nối được tới Server thông qua địa chỉ IP và Port.
+    \item \textbf{Gửi lệnh (Command Shell):} Client gửi lệnh CMD (ví dụ: \texttt{dir}, \texttt{ipconfig}) và Server trả về kết quả dạng text.
+    \item \textbf{Truyền hình ảnh (Screen Streaming):} Server chụp ảnh màn hình liên tục và gửi về Client để hiển thị thời gian thực.
+    \item \textbf{Ngắt kết nối:} Đảm bảo giải phóng tài nguyên (Socket, Thread) khi một trong hai bên đóng ứng dụng.
+\end{itemize}
+
+\subsection{Yêu cầu phi chức năng}
+\begin{itemize}
+    \item \textbf{Độ trễ thấp:} Hình ảnh truyền về phải có độ trễ thấp nhất có thể để đảm bảo trải nghiệm điều khiển mượt mà.
+    \item \textbf{Tính ổn định:} Server không được bị treo (crash) khi Client ngắt kết nối đột ngột.
+\end{itemize}
+
+\section{Thiết kế hệ thống}
+
+\subsection{Sơ đồ thuật toán (Flowchart)}
+Để hình dung rõ luồng hoạt động của chương trình, chúng ta xem xét quy trình xử lý tại phía Server và Client.
+
+\textbf{Quy trình phía Server:}
+\begin{enumerate}
+    \item Khởi tạo Socket, gán IP và Port (Bind).
+    \item Chuyển sang trạng thái lắng nghe (Listen).
+    \item Khi có yêu cầu kết nối $\rightarrow$ Chấp nhận (Accept) và tạo luồng mới (Thread) để xử lý.
+    \item Trong luồng mới: Nhận lệnh $\rightarrow$ Xử lý $\rightarrow$ Gửi kết quả. Lặp lại cho đến khi ngắt kết nối.
+\end{enumerate}
+
+\textbf{Quy trình phía Client:}
+\begin{enumerate}
+    \item Khởi tạo Socket.
+    \item Kết nối tới Server (Connect).
+    \item Gửi yêu cầu (Lệnh hoặc yêu cầu chụp màn hình).
+    \item Nhận dữ liệu phản hồi và hiển thị lên giao diện.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    % Nhớ lưu ảnh flowchart.png vào folder images
+    \includegraphics[width=0.8\textwidth]{images/flowchart.png}
+    \caption{Sơ đồ thuật toán hoạt động của Server và Client}
+    \label{fig:flowchart}
+\end{figure}
+
+\section{Cài đặt chương trình}
+\subsection{Xử lý phía Server }
+Server thực hiện việc lắng nghe tại cổng 8888 và tạo luồng riêng khi có Client kết nối.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/TCP_Listener.png}
+    \caption{Khởi tạo Server và lắng nghe kết nối}
+    \label{fig:tcp-listener}
+\end{figure}
+
+
+\subsection{Xử lý phía Client }
+Client kết nối đến Server thông qua IP nhập vào từ giao diện.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/ClientConnect.png}
+    \caption{Kết nối Client tới Server}
+    \label{fig:client-connect}
+\end{figure}
+
+
+\subsection{Hàm thực thi lệnh Shell (CMD)}
+Đây là chức năng chính giúp điều khiển máy tính từ xa bằng dòng lệnh.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/CMD1.png}
+    \caption{Thưc thi lệnh CMD trên Server}
+    \label{fig:cmd-execute}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/CMD2.png}
+    \caption{Thực thi lệnh CMD trên Client}
+    \label{fig:cmd-client}
+\end{figure}
+
+\section{Kết quả thực nghiệm}
+Hệ thống được kiểm thử trong môi trường mạng LAN với cấu hình:
+\begin{itemize}
+    \item \textbf{Máy Server:} Laptop chạy Windows 10.
+    \item \textbf{Máy Client:} PC chạy Windows 11.
+\end{itemize}
+
+\subsection{Chức năng Kết nối và Gửi lệnh nguồn}
+Client thực hiện kết nối tới Server qua cổng 8888. Sau khi kết nối thành công kết quả cho thấy Server nhận lệnh ngay lập tức và thực hiện tắt/khởi động lại máy sau khoảng thời gian đếm ngược được chỉ định.
+
+\begin{figure}[H]
+    \centering
+    % Chụp ảnh lúc thông báo kết nối thành công
+    \includegraphics[width=0.85\textwidth]{images/ClientInterface.png}
+    \caption{Giao diện Client khi kết nối thành công và bảng điều khiển nguồn}
+    \label{fig:gui-connect}
+\end{figure}
+
+\subsection{Chức năng Điều khiển nguồn (Shutdown/Restart)}
+Đây là nhóm chức năng cho phép người quản trị tắt, khởi động lại hoặc đưa máy tính vào chế độ ngủ (Sleep).
+
+\begin{enumerate}
+    \item Tại giao diện Client, người dùng chọn lệnh \texttt{SHUTDOWN} hoặc \texttt{RESTART} từ Menu chức năng.
+    \item Nhập tham số thời gian chờ (Time delay), ví dụ: \texttt{600} giây.
+    \item Nhấn nút gửi lệnh.
+\end{enumerate}
+
+\textbf{Kết quả:}
+Server nhận được gói tin, phân tích từ khóa và gọi tiến trình hệ thống \texttt{cmd.exe} để thực thi lệnh \texttt{shutdown /s /t 600}. Ngay lập tức, trên màn hình máy Server xuất hiện thông báo của Windows về việc hệ thống sẽ tắt sau 1 phút.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/Shutdown.png}
+    \caption{Giao diện Client thực hiện gửi lệnh Tắt máy từ xa}
+    \label{fig:gui-power}
+\end{figure}
+
+\subsection{Chức năng Quản lý ứng dụng (Start/Stop App)}
+Chức năng này cho phép người quản trị kiểm soát các phần mềm đang hoạt động trên máy ảo, bao gồm việc khởi chạy ứng dụng mới hoặc buộc dừng một ứng dụng đang chạy.
+
+\begin{enumerate}
+    \item Client gửi lệnh \texttt{START\_APP} kèm theo tên chương trình (ví dụ: \texttt{notepad}, \texttt{calc}).
+    \item Server nhận lệnh và gọi hàm \texttt{Process.Start()} để mở chương trình tương ứng trên màn hình máy đích. Kết quả thực nghiệm cho thấy Notepad hoặc Máy tính (Calculator) bật lên ngay lập tức.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/StartApp.png}
+    \caption{Giao diện Client hiển thị danh sách ứng dụng có trong máy và thực hiện Start App}
+    \label{fig:gui-startapp}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/End.png}
+    \caption{ Giao diện Client thực hiện End App}
+    \label{fig:gui-endapp}
+\end{figure}
+
+\subsection{Chức năng Quản lý tiến trình (Start/Stop Process)}
+
+\begin{enumerate}
+    \item Client yêu cầu lấy danh sách tiến trình. Server quét hệ thống và trả về danh sách dạng: \texttt{PID | Tên ứng dụng | Tiêu đề cửa sổ}.
+    \item Người dùng nhập ID (PID) cần tắt và nhấn nút \texttt{Kill}.
+    \item Server tìm tiến trình theo PID hay tên ứng dụng tương ứng và thực thi lệnh đóng ứng dụng.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/End.png}
+    \caption{ Giao diện Client thực hiện End App}
+    \label{fig:gui-process3}
+\end{figure}
+
+\subsection{Chức năng Chụp màn hình (Screen Capture)}
+Chức năng này cho phép người quản trị giám sát trực quan các hoạt động đang diễn ra trên màn hình của máy tính mục tiêu.
+
+\begin{enumerate}
+    \item Tại giao diện Client, người dùng chọn chức năng \texttt{CAPTURE}.
+    \item Server nhận lệnh, sử dụng thư viện đồ họa GDI+ để chụp lại toàn bộ khung hình Desktop hiện tại.
+    \item Ảnh được nén lại và chuyển đổi sang chuỗi ký tự (Base64 String) để truyền qua giao thức TCP.
+    \item Client nhận chuỗi dữ liệu, giải mã ngược lại thành hình ảnh và hiển thị lên khung hình (PictureBox).
+\end{enumerate}
+
+\textbf{Kết quả:}
+Hình ảnh màn hình của máy Server được hiển thị rõ nét trên giao diện Client. Thời gian phản hồi trung bình từ 0.5 đến 1 giây trong mạng LAN, cho phép giám sát gần như thời gian thực.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/Screenshot.png}
+    \caption{Hình ảnh màn hình máy Server được gửi về và hiển thị trên Client}
+    \label{fig:gui-screen}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/SaveScreenshot.png}
+    \caption{lưu lại hình ảnh chụp màn hình}
+    \label{fig:save-screen}
+\end{figure}
+
+\subsection{Chức năng Giám sát Camera và Ghi hình}
+Tận dụng thư viện \textbf{AForge.Video} để truy cập phần cứng Webcam của máy tính mục tiêu, cho phép quan sát không gian xung quanh và lưu trữ video làm bằng chứng.
+
+\begin{enumerate}
+    \item Client gửi lệnh \texttt{ON} để yêu cầu bật Camera.
+    \item Server nhận lệnh, khởi tạo đối tượng \texttt{VideoCaptureDevice} và bắt đầu thu thập các khung hình (Frame).
+    \item Dữ liệu hình ảnh được truyền liên tục về Client (Streaming) để hiển thị thời gian thực.
+    \item Khi người dùng chọn khoảng thời gian và nhấn nút \texttt{RECORD}, hệ thống sẽ tập hợp các khung hình nhận được và ghi xuống ổ cứng dưới định dạng video thông qua bộ mã hóa (Video Writer).
+\end{enumerate}
+
+\textbf{Kết quả:}
+Webcam trên máy Server bật sáng đèn (báo hiệu trạng thái hoạt động). Trên Client hiển thị hình ảnh mượt mà. File video sau khi lưu có thể mở và xem lại bình thường với chất lượng tương đương lúc xem trực tiếp.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/Video.png}
+    \caption{Giao diện giám sát Camera và chức năng lưu video}
+    \label{fig:gui-cam}
+\end{figure}
+
+\subsection{Chức năng Giám sát bàn phím (Keylogger)}
+Đây là chức năng cho phép ghi lại toàn bộ lịch sử gõ phím của người dùng trên máy tính mục tiêu, ngay cả khi người dùng gõ vào các ô mật khẩu hoặc các ứng dụng soạn thảo văn bản.
+
+\textbf{Cơ chế hoạt động:}
+Hệ thống sử dụng kỹ thuật \textbf{Windows API Hooking} (cụ thể là \texttt{SetWindowsHookEx}) để lắng nghe các sự kiện bàn phím ở mức thấp (Low-level Keyboard Hook) của hệ điều hành.
+
+\begin{enumerate}
+    \item Client gửi lệnh \texttt{HOOK} để kích hoạt chế độ theo dõi.
+    \item Người dùng trên máy Server thực hiện gõ văn bản thử nghiệm.
+    \item Dữ liệu phím bấm được Server lưu tạm vào bộ đệm (Buffer) trong bộ nhớ RAM.
+    \item Client gửi lệnh \texttt{PRINT} để tải toàn bộ nội dung đã ghi được về.
+    \item Client có thể dùng chế độ in trực tiếp để tải liên tục phím bấm theo thời gian thực.
+\end{enumerate}
+
+\textbf{Kết quả:}
+Dữ liệu trả về hiển thị đầy đủ các ký tự đã gõ, bao gồm cả việc xử lý các phím chức năng đặc biệt như: \texttt{[Enter]}, \texttt{[Space]}, \texttt{[Back]} (Xóa).
+
+\begin{figure}[H]
+    \centering
+    % Bạn nhớ chụp ảnh Client đang hiện một đoạn văn bản lấy được từ máy kia (lưu tên gui-keylog.png)
+    \includegraphics[width=0.85\textwidth]{images/Keylogger.png}
+    \caption{Dữ liệu bàn phím thu thập được từ máy Server}
+    \label{fig:gui-keylog}
+\end{figure}
+
+\section{Đánh giá và Kết luận chức năng}
+Qua quá trình kiểm thử, nhóm thực hiện nhận thấy:
+\begin{itemize}
+    \item Ứng dụng hoạt động ổn định trong mạng LAN.
+    \item Tốc độ phản hồi lệnh nhanh, độ trễ thấp (< 100ms).
+    \item Chức năng đa luồng hoạt động tốt.
+\end{itemize}
+Tuy nhiên, giao diện chương trình còn đơn giản và chưa có cơ chế mã hóa dữ liệu (SSL/TLS).

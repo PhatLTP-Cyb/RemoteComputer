@@ -1,0 +1,41 @@
+% !TEX root = ../main.tex
+
+\chapter*{Tóm tắt đồ án}
+\addcontentsline{toc}{chapter}{Tóm tắt}
+
+% --- THÔNG TIN CHUNG ---
+\noindent % Không thụt đầu dòng
+\textbf{Tên đề tài:} Xây dựng web điều khiển máy tính trong cùng mạng LAN(Remote Desktop Control).
+
+\vspace{0.5cm}
+\noindent
+\textbf{Sinh viên thực hiện:} \tenSV \quad -- \quad \textbf{MSSV:} \mssv
+
+\vspace{0.5cm}
+\noindent
+\textbf{Giảng viên hướng dẫn:} \tenGVHD
+
+\vspace{1cm}
+
+% --- NỘI DUNG TÓM TẮT ---
+\section*{Nội dung tóm tắt}
+
+Trong bối cảnh công nghệ thông tin phát triển, nhu cầu quản trị hệ thống và hỗ trợ kỹ thuật từ xa trong các mạng nội bộ (LAN) đóng vai trò vô cùng quan trọng. Đồ án này tập trung nghiên cứu và xây dựng một ứng dụng theo mô hình \textbf{Client-Server}, cho phép người quản trị (Client) có thể gửi lệnh và kiểm soát máy tính mục tiêu (Server) thông qua giao thức TCP/IP.
+
+Đồ án vận dụng các kiến thức cốt lõi của môn học Mạng máy tính bao gồm: Kỹ thuật lập trình Socket, cơ chế bắt tay ba bước (Three-way handshake) của giao thức TCP, và kỹ thuật xử lý đa luồng (Multi-threading) để phục vụ nhiều kết nối đồng thời.
+
+\textbf{Các chức năng chính đã đạt được:}
+\begin{itemize}
+    \item \textbf{Kết nối:} Thiết lập kết nối ổn định giữa Client và Server thông qua địa chỉ IP và Port.
+    \item \textbf{Gửi lệnh Shell:} Cho phép Client gửi các lệnh CMD/Terminal (như \texttt{dir}, \texttt{ipconfig}, \texttt{shutdown}) và nhận kết quả trả về từ Server.
+    \item \textbf{Chụp màn hình (Screenshot):} Client có thể yêu cầu Server chụp ảnh màn hình hiện tại và gửi về để giám sát.
+    \item \textbf{Quản lý tiến trình (Process):} Xem danh sách các ứng dụng đang chạy và tắt ứng dụng từ xa.
+    \item \textbf{ Quay video ngắn:} client yêu cầu server quay một đoạn video ngắn lưu về máy client.
+    \item \textbf{ Keylogger:} Theo dõi phím.
+\end{itemize}
+
+Kết quả thực nghiệm cho thấy ứng dụng hoạt động ổn định trong môi trường mạng LAN, tốc độ phản hồi nhanh và đảm bảo tính chính xác của dữ liệu truyền tải. Đồ án giúp củng cố kiến thức lý thuyết về các tầng trong mô hình OSI và kỹ năng lập trình mạng thực tế.
+
+\vspace{1cm}
+\noindent
+\textbf{Từ khóa:} \textit{Network Programming, Socket, TCP/IP, Client-Server, Remote Control.}

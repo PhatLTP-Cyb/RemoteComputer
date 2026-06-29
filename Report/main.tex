@@ -1,0 +1,166 @@
+\documentclass[oneside,a4paper,14pt]{extreport}
+
+% ===================================================
+% 1. CẤU HÌNH GÓI VÀ FONT
+% ===================================================
+\usepackage[T5]{fontenc} % Font tiếng Việt
+\usepackage[utf8]{inputenc}
+\usepackage{float}
+
+% --- Cấu hình Tài liệu tham khảo (ĐÃ SỬA LẠI CHUẨN) ---
+% Sử dụng Biber để hỗ trợ tiếng Việt tốt nhất
+\usepackage[
+    style=ieee,         % Kiểu trích dẫn IEEE (số [1], [2])
+    backend=biber,      % Bộ xử lý Biber (tốt hơn BibTeX cho Unicode)
+    sorting=none,       % Sắp xếp theo thứ tự xuất hiện (chuẩn IEEE)
+    defernumbers=true   % Hỗ trợ đánh số
+]{biblatex}
+
+\addbibresource{References/references.bib} % Khai báo file .bib
+
+% Fix lỗi xuống dòng của biblatex nếu link quá dài
+\setcounter{biburllcpenalty}{7000}
+\setcounter{biburlucpenalty}{8000}
+
+% Các gói hỗ trợ khác
+\DeclareTextSymbolDefault{\DH}{T1}
+\usepackage[unicode, hidelinks]{hyperref} % hidelinks để bỏ khung đỏ quanh link
+
+% Gói hình ảnh
+\usepackage{graphicx}
+\graphicspath{ {images/} } 
+
+% Gói Code
+\usepackage{listings}
+\usepackage{color}
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\footnotesize\ttfamily,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+% Gói thuật toán & Toán học
+\usepackage{amsmath}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+
+% Gói bảng biểu
+\usepackage{multirow}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{C}[1]{>{\centering\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\let\newline\\\arraybackslash\hspace{0pt}}m{#1}}
+
+% ===================================================
+% 2. ĐỔI TÊN TIÊU ĐỀ SANG TIẾNG VIỆT
+% ===================================================
+\renewcommand{\chaptername}{Chương}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\contentsname}{Mục lục}
+\renewcommand{\listfigurename}{Danh sách hình}
+\renewcommand{\listtablename}{Danh sách bảng}
+\renewcommand{\appendixname}{Phụ lục}
+
+% ===================================================
+% 3. ĐỊNH DẠNG TRANG VÀ TIÊU ĐỀ
+% ===================================================
+\usepackage{titlesec}
+\titleformat{\chapter}[display] 
+    {\normalfont\bfseries\Large}{\chaptername \ \thechapter}{10pt}{\huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{40pt}
+
+\titleformat{\section}
+    {\normalfont\bfseries\large}{\thesection}{1em}{}
+ 
+\titleformat{\subsection}
+    {\normalfont\bfseries\normalsize}{\thesubsection}{1em}{}
+  
+% Dãn dòng 1.5
+\usepackage{setspace}
+\onehalfspacing
+
+% Thụt đầu dòng
+\usepackage{indentfirst}
+
+% Canh lề
+\usepackage[
+  top=20mm,
+  bottom=20mm,
+  left=30mm,
+  right=20mm,
+  footskip = 15mm,
+  includefoot]{geometry}
+  
+% Vẽ khung bìa
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\newcommand\HRule{\rule{\textwidth}{1pt}}
+
+% ===================================================
+% 4. THÔNG TIN SINH VIÊN
+% ===================================================
+\newcommand{\tenSV}{Lê Tấn Phát} 
+\newcommand{\mssv}{24120115}       
+\newcommand{\tenKL}{XÂY DỰNG WEB ĐIỀU KHIỂN MÁY TÍNH TRONG CÙNG MẠNG LAN} 
+\newcommand{\tenGVHD}{Th.S Đỗ Hoàng Cường}
+\newcommand{\tenBM}{Mạng Máy Tính}
+
+% ===================================================
+% 5. NỘI DUNG CHÍNH
+% ===================================================
+\begin{document}
+
+% --- TRANG BÌA ---
+\input{Title/title.tex}
+
+% --- PHẦN ĐẦU ---
+\pagenumbering{roman} 
+
+% 1. Lời cảm ơn
+\include{Appendix/thanks}
+
+% 2. Tóm tắt
+\include{Appendix/Abtract}
+
+% 3. Mục lục & Danh sách
+\addcontentsline{toc}{chapter}{Mục lục}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\clearpage
+
+% --- PHẦN NỘI DUNG CHÍNH ---
+\pagenumbering{arabic} 
+
+\include{Chapter1/chapter1} 
+\include{Chapter2/chapter2} 
+\include{Chapter3/chapter3} 
+\include{Chapter4/chapter4} 
+
+% --- TÀI LIỆU THAM KHẢO (Đã sửa lỗi) ---
+\clearpage
+% Lệnh này sẽ tự động thêm vào mục lục và in danh sách ra
+\printbibliography[heading=bibintoc, title={Tài liệu tham khảo}]
+
+\end{document}

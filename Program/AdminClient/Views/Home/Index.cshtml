@@ -1,0 +1,590 @@
+﻿@{
+    ViewData["Title"] = "Command Center";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"> <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>REMOTE ADMIN</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        /* --- 1. THEME CONFIGURATION --- */
+        :root {
+            /* DARK MODE (Default) */
+            --bg-body: #121212;
+            --text-main: #e0e0e0;
+            --bg-card: #1e1e1e;
+            --bg-header: #252525;
+            --border-color: #444;
+            
+            /* High Contrast Input */
+            --input-bg: #2c2c2c;
+            --input-text: #ffffff; 
+            --input-placeholder: #aaaaaa;
+            
+            --terminal-bg: #000;
+            --terminal-text: #00ff00;
+        }
+
+        /* LIGHT MODE */
+        [data-theme="light"] {
+            --bg-body: #f0f2f5;
+            --text-main: #212529;
+            --bg-card: #ffffff;
+            --bg-header: #f8f9fa;
+            --border-color: #dee2e6;
+            
+            /* Input Light */
+            --input-bg: #ffffff;
+            --input-text: #000000;
+            --input-placeholder: #6c757d;
+            
+            --terminal-bg: #1e1e1e;
+            --terminal-text: #00ff00;
+        }
+
+        /* --- 2. GLOBAL UI --- */
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: 'Segoe UI', monospace;
+            transition: all 0.3s ease;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s ease;
+        }
+
+        .card-header {
+            background-color: var(--bg-header);
+            border-bottom: 1px solid var(--border-color);
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        /* --- 3. HIGH CONTRAST INPUTS --- */
+        .form-control {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--input-text) !important;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .form-control::placeholder {
+            color: var(--input-placeholder);
+            opacity: 1;
+            font-weight: normal;
+        }
+
+        .form-control:focus {
+            background-color: var(--input-bg);
+            color: var(--input-text);
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+
+        /* Log Terminal */
+        .terminal-log {
+            font-family: 'Consolas', monospace;
+            font-size: 0.85rem;
+            background-color: var(--terminal-bg);
+            color: var(--terminal-text);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            height: 150px;
+            overflow-y: auto;
+        }
+
+        /* Tabs */
+        .nav-tabs .nav-link.active {
+            background-color: var(--bg-card);
+            color: #0d6efd;
+            border-color: var(--border-color) var(--border-color) var(--bg-card);
+            font-weight: bold;
+        }
+
+        .nav-tabs .nav-link {
+            color: #888;
+        }
+        
+        .nav-tabs {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        /* Monitor Box */
+        .monitor-box {
+            width: 100%;
+            height: 350px;
+            background-color: #000;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .monitor-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+
+        .monitor-placeholder {
+            color: #555;
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        #videoCanvas { display: none; }
+
+        /* Textarea Log */
+        .app-log-area {
+            font-family: monospace;
+            font-size: 0.8rem;
+            background-color: var(--input-bg);
+            color: var(--input-text);
+            border: none;
+            resize: none;
+        }
+        
+        .input-group-text {
+            background-color: var(--bg-header);
+            border-color: var(--border-color);
+            color: var(--text-main);
+        }
+        
+        /* Toggle Button */
+        .theme-toggle-btn {
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 20px;
+            background-color: var(--bg-header);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            transition: 0.3s;
+        }
+        .theme-toggle-btn:hover {
+            border-color: #0d6efd;
+            color: #0d6efd;
+        }
+    </style>
+</head>
+<body class="p-3">
+    <div class="container-fluid" style="max-width: 1400px;">
+        
+        <div class="row mb-4 align-items-center">
+            <div class="col-md-4">
+                <h3 class="text-primary fw-bold">REMOTE ADMIN</h3>
+            </div>
+            
+            <div class="col-md-8 d-flex justify-content-end gap-2">
+                <button class="theme-toggle-btn" onclick="toggleTheme()" id="themeBtn" title="Toggle Light/Dark Mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
+                <div class="input-group w-50">
+                    <span class="input-group-text">TARGET IP</span>
+                    <input type="text" id="targetIp" class="form-control fw-bold text-warning text-center" value="127.0.0.1">
+                    <button class="btn btn-primary" onclick="testConnection()">CONNECT</button>
+                </div>
+            </div>
+        </div>
+
+        <ul class="nav nav-tabs mb-3">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-apps">1. APPS</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-process">2. PROCESSES</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-screen">3. SCREEN & CAM</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-keylog">4. KEYLOG</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-power">5. POWER</button></li>
+        </ul>
+
+        <div class="tab-content">
+
+            <div class="tab-pane fade show active" id="tab-apps">
+                <div class="row h-100">
+                    <div class="col-md-4">
+                        <div class="card mb-3 border-success">
+                            <div class="card-header text-success">START APPLICATION</div>
+                            <div class="card-body">
+                                <div class="input-group">
+                                    <input type="text" id="appStartName" class="form-control" placeholder="App Name (e.g. notepad)...">
+                                    <button onclick="send('START_PROCESS', document.getElementById('appStartName').value)" class="btn btn-success fw-bold">RUN</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card border-danger">
+                            <div class="card-header text-danger">CLOSE APPLICATION</div>
+                            <div class="card-body">
+                                <div class="input-group mb-2">
+                                    <input type="text" id="appKillName" class="form-control" placeholder="App Name...">
+                                    <button onclick="send('KILL_PROCESS', document.getElementById('appKillName').value)" class="btn btn-outline-danger">KILL NAME</button>
+                                </div>
+                                <div class="input-group">
+                                    <input type="text" id="appKillID" class="form-control" placeholder="App ID...">
+                                    <button onclick="send('KILL_PROCESS', document.getElementById('appKillID').value)" class="btn btn-danger">KILL ID</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-8">
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <div class="card">
+                                    <div class="card-header d-flex justify-content-between align-items-center py-1">
+                                        <small class="text-info fw-bold">RUNNING APPS</small>
+                                        <button onclick="getRunning()" class="btn btn-sm btn-outline-info">REFRESH</button>
+                                    </div>
+                                    <textarea id="txtRunning" class="form-control app-log-area" style="height: 200px;" readonly></textarea>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <div class="card">
+                                    <div class="card-header d-flex justify-content-between align-items-center py-1">
+                                        <small class="text-warning fw-bold">INSTALLED APPS</small>
+                                        <button onclick="getInstalled()" class="btn btn-sm btn-outline-warning">SCAN</button>
+                                    </div>
+                                    <textarea id="txtInstalled" class="form-control app-log-area" style="height: 200px;" readonly></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab-process">
+                <div class="row">
+                    <div class="col-md-5">
+                        <div class="card mb-3 border-primary">
+                            <div class="card-header text-primary">CMD COMMAND</div>
+                            <div class="card-body">
+                                <div class="input-group">
+                                    <input type="text" id="procStartName" class="form-control" placeholder="Command...">
+                                    <button onclick="send('START_PROCESS', document.getElementById('procStartName').value)" class="btn btn-primary fw-bold">EXECUTE</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card border-danger">
+                            <div class="card-header text-danger">KILL PROCESS</div>
+                            <div class="card-body">
+                                <div class="input-group mb-2">
+                                    <input type="text" id="procKillName" class="form-control" placeholder="Process Name...">
+                                    <button onclick="send('KILL_PROCESS', document.getElementById('procKillName').value)" class="btn btn-outline-danger">KILL NAME</button>
+                                </div>
+                                <div class="input-group">
+                                    <input type="text" id="procKillID" class="form-control" placeholder="Process ID...">
+                                    <button onclick="send('KILL_PROCESS', document.getElementById('procKillID').value)" class="btn btn-danger">KILL PID</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-7">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between">
+                                <span>ALL PROCESSES</span>
+                                <button onclick="send('LIST_PROCESS', '', showProcLog)" class="btn btn-sm btn-outline-light">REFRESH</button>
+                            </div>
+                            <textarea id="procLog" class="form-control border-0 app-log-area" style="height:380px;" readonly></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab-screen">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header text-info">
+                                <i class="fa-solid fa-desktop"></i> SCREENSHOT
+                            </div>
+                            <div class="card-body bg-dark text-center">
+                                <div class="monitor-box" id="boxScreen">
+                                    <img id="imgScreen" src="" class="monitor-img" />
+                                    <div id="phScreen" class="monitor-placeholder">
+                                        <i class="fa-solid fa-image fa-3x mb-2"></i><br>NO IMAGE
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer text-center">
+                                <button onclick="send('SCREENSHOT', '', showScreenImage)" class="btn btn-info fw-bold w-50">CAPTURE</button>
+                                <button onclick="saveImage('imgScreen', 'screen.jpg')" class="btn btn-outline-light ms-2">SAVE</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-header text-warning">
+                                <span><i class="fa-solid fa-video"></i> CAMERA</span>
+                                <span id="recStatus" class="badge bg-danger d-none">REC</span>
+                            </div>
+                            <div class="card-body bg-dark text-center">
+                                <div class="monitor-box" id="boxCam">
+                                    <img id="imgCam" src="" class="monitor-img" />
+                                    <div id="phCam" class="monitor-placeholder">
+                                        <i class="fa-solid fa-video-slash fa-3x mb-2"></i><br>OFF
+                                    </div>
+                                    <canvas id="videoCanvas"></canvas>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                <div class="row g-2 justify-content-center">
+                                    <div class="col-auto">
+                                        <button onclick="startCam()" class="btn btn-warning fw-bold">ON</button>
+                                    </div>
+                                    <div class="col-auto">
+                                        <button onclick="stopCam()" class="btn btn-secondary">OFF</button>
+                                    </div>
+                                    <div class="col-auto">
+                                        <input type="number" id="recSeconds" class="form-control text-center" value="10" style="width:60px;">
+                                    </div>
+                                    <div class="col-auto">
+                                        <button onclick="recordVideo()" id="btnRecord" class="btn btn-danger">RECORD</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab-keylog">
+                <div class="card h-100">
+                    <div class="card-header bg-success text-white">KEYLOGGER</div>
+                    <textarea id="keylogArea" class="form-control bg-black text-success border-0 rounded-0" style="height:350px; font-family:monospace;" readonly placeholder="Waiting for input..."></textarea>
+                    <div class="card-footer">
+                        <div class="row g-2">
+                            <div class="col-3">
+                                <button onclick="send('KEYLOG_HOOK')" class="btn btn-outline-success w-100 fw-bold">HOOK</button>
+                            </div>
+                            <div class="col-3">
+                                <button onclick="send('KEYLOG_UNHOOK')" class="btn btn-outline-danger w-100 fw-bold">UNHOOK</button>
+                            </div>
+                            <div class="col-3">
+                                <button onclick="printKeylogNow()" class="btn btn-primary w-100 fw-bold">PRINT</button>
+                            </div>
+                            <div class="col-3">
+                                <button onclick="send('KEYLOG_CLEAR', '', () => document.getElementById('keylogArea').value='')" class="btn btn-outline-secondary w-100 fw-bold">CLEAR</button>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <button id="btnDirectHook" onclick="toggleDirectHook()" class="btn btn-dark w-100 fw-bold">LIVE TRACKING</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="tab-power">
+                <div class="card border-danger w-50 mx-auto mt-5">
+                    <div class="card-header bg-danger text-white text-center fw-bold">
+                        POWER CONTROL
+                    </div>
+                    <div class="card-body text-center p-4">
+                        
+                        <label class="mb-2 text-warning fw-bold">DELAY (Seconds)</label>
+                        <div class="input-group mb-4">
+                            <span class="input-group-text">⏱️</span>
+                            <input type="text" id="shutTime" class="form-control text-center fw-bold" value="0">
+                        </div>
+
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <button onclick="send('SHUTDOWN', document.getElementById('shutTime').value)" class="btn btn-danger w-100 fw-bold py-3">
+                                    <i class="fa-solid fa-power-off"></i><br>SHUTDOWN
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button onclick="send('RESTART', document.getElementById('shutTime').value)" class="btn btn-warning w-100 fw-bold py-3 text-dark">
+                                    <i class="fa-solid fa-rotate-right"></i><br>RESTART
+                                </button>
+                            </div>
+                            <div class="col-4">
+                                <button onclick="send('SLEEP')" class="btn btn-primary w-100 fw-bold py-3">
+                                    <i class="fa-solid fa-moon"></i><br>SLEEP
+                                </button>
+                            </div>
+                        </div>
+
+                        <button onclick="send('CANCEL_SHUTDOWN')" class="btn btn-outline-secondary w-100 fw-bold">
+                            <i class="fa-solid fa-ban"></i> CANCEL COMMAND
+                        </button>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <div id="terminal" class="terminal-log">
+                <div>System Ready...</div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- 1. THEME TOGGLE ---
+        function toggleTheme() {
+            const html = document.documentElement;
+            const btn = document.getElementById("themeBtn");
+            const icon = btn.querySelector("i");
+            
+            const current = html.getAttribute("data-theme");
+            
+            if (current === "dark") {
+                html.setAttribute("data-theme", "light");
+                icon.className = "fa-solid fa-sun"; 
+                icon.style.color = "#ffa500"; // Orange Sun
+            } else {
+                html.setAttribute("data-theme", "dark");
+                icon.className = "fa-solid fa-moon"; 
+                icon.style.color = "#e0e0e0"; // White Moon
+            }
+        }
+
+        // --- 2. CORE LOGIC ---
+        let keylogInterval = null;
+        let camInterval = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+
+        function log(msg, type = "info")
+        {
+            const term = document.getElementById("terminal");
+            const color = type === "error" ? "#ff4444" : "#00ff00";
+            term.innerHTML += `<div style="color:${color}">[${new Date().toLocaleTimeString()}] ${msg}</div>`;
+            term.scrollTop = term.scrollHeight;
+        }
+
+        function send(cmd, arg = "", cb = null)
+        {
+            const ip = document.getElementById("targetIp").value;
+            if (!ip) { log("Please enter Target IP!", "error"); return; }
+
+            if (cmd !== 'GET_CAM_FRAME') { log(`>> ${cmd} [${arg}]`); }
+
+            const fd = new FormData();
+            fd.append("targetIp", ip);
+            fd.append("command", cmd);
+            fd.append("argument", arg);
+
+            fetch("/Home/SendCommand", { method: "POST", body: fd })
+                .then(r => r.text())
+                .then(res => {
+                    if (cb) cb(res);
+                    if (cmd !== 'GET_CAM_FRAME') {
+                        log(`<< ${res.substring(0, 50)}...`, res.includes("FAIL") ? "error" : "info");
+                    }
+                })
+                .catch(e => log("Connection Error", "error"));
+        }
+
+        function testConnection() { send('TEST', '', r => log(r.includes("OK") ? "✅ Connection Successful" : "❌ Connection Failed")); }
+
+        function getRunning() { send('LIST_RUNNING_APPS', '', (d) => { document.getElementById('txtRunning').value = d; }); }
+        function getInstalled() { send('LIST_INSTALLED_APPS', '', (d) => { document.getElementById('txtInstalled').value = d; }); }
+        function showProcLog(d) { document.getElementById("procLog").value = d; }
+
+        function showScreenImage(d) {
+            if (d.length > 500 && !d.includes("ERR")) {
+                const i = document.getElementById("imgScreen");
+                i.src = "data:image/jpeg;base64," + d;
+                i.style.display = "block";
+                document.getElementById("phScreen").style.display = "none";
+            } else { log("Image receive error", "error"); }
+        }
+
+        function startCam() {
+            send('CAM_START');
+            if (camInterval) clearInterval(camInterval);
+            camInterval = setInterval(() => send('GET_CAM_FRAME', '', showCamFrame), 150);
+        }
+
+        function stopCam() {
+            send('CAM_STOP');
+            if (camInterval) clearInterval(camInterval);
+            document.getElementById("imgCam").style.display = "none";
+            document.getElementById("phCam").style.display = "block";
+        }
+
+        function showCamFrame(d) {
+            if (d.length > 500 && !d.includes("ERR")) {
+                const i = document.getElementById("imgCam");
+                i.src = "data:image/jpeg;base64," + d;
+                i.style.display = "block";
+                document.getElementById("phCam").style.display = "none";
+                const c = document.getElementById("videoCanvas");
+                const ctx = c.getContext("2d");
+                const o = new Image();
+                o.onload = function() {
+                    c.width = o.width;
+                    c.height = o.height;
+                    ctx.drawImage(o, 0, 0);
+                };
+                o.src = i.src;
+            }
+        }
+
+        function recordVideo() {
+            const s = document.getElementById("recSeconds").value;
+            if (document.getElementById("imgCam").style.display === "none") { log("Please turn ON Camera first!", "error"); return; }
+            document.getElementById("recStatus").classList.remove("d-none");
+            const st = document.getElementById("videoCanvas").captureStream(25);
+            mediaRecorder = new MediaRecorder(st, { mimeType: 'video/webm' });
+            recordedChunks = [];
+            mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+            mediaRecorder.onstop = async () => {
+                const b = new Blob(recordedChunks, { type: 'video/webm' });
+                await saveFileSmart(b, "video.webm");
+                document.getElementById("recStatus").classList.add("d-none");
+            };
+            mediaRecorder.start();
+            setTimeout(() => mediaRecorder.stop(), s * 1000);
+        }
+
+        function printKeylogNow() {
+            send('GET_KEYLOG', '', d => { if (d !== "EMPTY") document.getElementById("keylogArea").value = d; });
+        }
+
+        function toggleDirectHook() {
+            const b = document.getElementById("btnDirectHook");
+            if (keylogInterval) {
+                clearInterval(keylogInterval); keylogInterval = null;
+                b.className = "btn btn-dark w-100 fw-bold"; b.innerHTML = "AUTO REFRESH";
+            } else {
+                send("KEYLOG_HOOK");
+                keylogInterval = setInterval(() => {
+                    send('GET_KEYLOG', '', d => { if (d !== "EMPTY") document.getElementById("keylogArea").value = d; });
+                }, 1500);
+                b.className = "btn btn-danger w-100 fw-bold"; b.innerHTML = "STOP";
+            }
+        }
+
+        async function saveImage(id, n) {
+            const i = document.getElementById(id);
+            if (i.style.display === "none") return;
+            const r = await fetch(i.src); const b = await r.blob(); saveFileSmart(b, n);
+        }
+
+        async function saveFileSmart(b, n) {
+            try {
+                if (window.showSaveFilePicker) {
+                    const h = await window.showSaveFilePicker({ suggestedName: n, types: [{ description: 'File', accept: { [b.type]: ['.jpg', '.webm'] } }] });
+                    const w = await h.createWritable(); await w.write(b); await w.close(); log("File Saved.");
+                } else {
+                    const u = URL.createObjectURL(b); const a = document.createElement("a"); a.href = u; a.download = n; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                }
+            } catch {}
+        }
+    </script>
+</body>
+</html>

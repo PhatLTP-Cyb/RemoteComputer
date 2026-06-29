@@ -1,0 +1,49 @@
+% !TEX root = ../main.tex
+
+\chapter{Tổng quan}
+\label{ch:tongquan}
+
+\section{Đặt vấn đề}
+Ngày nay, cùng với sự phát triển mạnh mẽ của Internet và hạ tầng mạng, việc quản trị hệ thống máy tính trở nên phức tạp hơn bao giờ hết. Trong các tổ chức, doanh nghiệp hoặc các phòng máy thực hành tại trường đại học, người quản trị mạng thường xuyên phải thực hiện các tác vụ như kiểm tra trạng thái máy, tắt máy, hoặc hỗ trợ kỹ thuật cho người dùng.
+
+Việc phải di chuyển vật lý đến từng máy tính để thao tác là rất mất thời gian và công sức. Do đó, nhu cầu xây dựng một ứng dụng \textbf{Điều khiển từ xa (Remote Control)} hoạt động trong mạng nội bộ (LAN) là vô cùng thiết thực. Ứng dụng này giúp người quản trị có thể giám sát và gửi lệnh điều khiển đến các máy con thông qua mô hình Client-Server một cách nhanh chóng và hiệu quả.
+
+Xuất phát từ nhu cầu thực tế đó và đề tài đồ án môn học của giảng viên hướng dẫn Th.S Đỗ Hoàng Cường em đã tiến hành đề tài: \textbf{"Xây dựng ứng dụng điều khiển và giám sát máy tính trong mạng LAN"} để hoàn thành đồ án môn Mạng máy tính và giải quyết hầu hết các vần đề này.
+
+\section{Mục tiêu đề tài}
+Đề tài hướng đến việc đạt được các mục tiêu chính sau đây:
+\begin{itemize}
+    \item \textbf{Về kiến thức:} 
+    \begin{itemize}
+        \item Tìm hiểu sâu về kỹ thuật lập trình mạng (Network Programming, SocKet).
+        \item Hiểu rõ cơ chế hoạt động của Socket và giao thức vận chuyển TCP (Transmission Control Protocol).
+        \item Nắm vững kỹ thuật lập trình đa luồng (Multi-threading) để xử lý nhiều kết nối cùng lúc.
+    \end{itemize}
+    
+    \item \textbf{Về ứng dụng:} Xây dựng thành công phần mềm có mô hình Client-Server với các chức năng:
+    \begin{itemize}
+        \item Kết nối giữa hai máy tính qua địa chỉ IP.
+        \item Gửi lệnh Shell (CMD) từ Client sang Server và nhận kết quả trả về.
+        \item Quản lí tiến trình, ứng dụng.
+        \item Chụp ảnh màn hình, kiểm soát camera.
+        \item Theo dõi phím.
+        \item Tắt máy, khởi động lại từ xa.
+    \end{itemize}
+    \end{itemize}
+
+\section{Phạm vi nghiên cứu}
+Do giới hạn về thời gian và kiến thức, đồ án tập trung vào các phạm vi sau:
+\begin{itemize}
+    \item \textbf{Môi trường mạng:} Mạng nội bộ (LAN) hoặc mạng cục bộ (Localhost).
+    \item \textbf{Ngôn ngữ cài đặt:} C\# (sử dụng .NET Framework).
+    \item \textbf{Giao thức:} Sử dụng TCP để đảm bảo độ tin cậy của dữ liệu truyền tải.
+    \item \textbf{Hệ điều hành:} Ứng dụng được thiết kế để chạy trên nền tảng Windows.
+\end{itemize}
+
+\section{Bố cục đồ án}
+Báo cáo được trình bày gồm 3 chương với nội dung cụ thể như sau:
+\begin{itemize}
+    \item \textbf{Chương 1 - Tổng quan:} Trình bày lý do chọn đề tài, mục tiêu và phạm vi nghiên cứu.
+    \item \textbf{Chương 2 - Cơ sở lý thuyết:} Giới thiệu các kiến thức nền tảng về Socket, mô hình OSI/TCP-IP và các kỹ thuật lập trình mạng được sử dụng.
+    \item \textbf{Chương 3 - Phân tích, Thiết kế và Kết quả:} Trình bày sơ đồ hoạt động của hệ thống, giải thích các đoạn mã nguồn quan trọng và demo kết quả thực nghiệm.
+\end{itemize}

@@ -1,0 +1,110 @@
+% !TEX root = ../main.tex
+
+% ==================================================================
+% BẮT ĐẦU NỘI DUNG CHƯƠNG 2 TỪ ĐÂY
+% ==================================================================
+
+\chapter{Cơ sở lý thuyết và Công nghệ sử dụng}
+\label{ch:lythuyet}
+
+\section{Mô hình kiến trúc hệ thống}
+\label{sec:mohinhkientruc}
+
+Để đáp ứng yêu cầu điều khiển và giám sát tập trung từ xa, ứng dụng được thiết kế và xây dựng dựa trên **mô hình Client-Server (Khách - Chủ)**. Đây là mô hình mạng trong đó các tác vụ được phân chia giữa các nhà cung cấp tài nguyên hoặc dịch vụ, được gọi là Server, và những người yêu cầu dịch vụ, được gọi là Client.
+
+Trong ngữ cảnh của đồ án "Điều khiển máy tính từ xa", mô hình này được cụ thể hóa như sau: máy tính của người quản trị đóng vai trò là Client, chủ động khởi tạo kết nối và gửi lệnh; trong khi đó, các máy tính mục tiêu cần quản lý đóng vai trò là Server, luôn ở trạng thái lắng nghe và thực thi các yêu cầu.
+
+Sơ đồ tổng quan về kiến trúc và luồng dữ liệu của hệ thống được thể hiện trong Hình \ref{fig:architecture}.
+
+% --- CHÈN HÌNH ẢNH MINH HỌA ---
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/Client_Server.jpg} 
+    \caption{Sơ đồ kiến trúc hệ thống Điều khiển từ xa}
+    \label{fig:architecture}
+\end{figure}
+% ------------------------------
+
+
+Dựa trên Hình \ref{fig:architecture}, hệ thống bao gồm các thành phần chính sau:
+
+\subsection{Client (Máy điều khiển)}
+Đây là thành phần tương tác trực tiếp với người dùng (quản trị viên). 
+\begin{itemize}
+    \item Vai trò: Chủ động thiết lập kết nối đến Server thông qua địa chỉ IP và Port xác định.
+    \item Chức năng: Cung cấp giao diện đồ họa (GUI) để người dùng thao tác. Nó thu thập các sự kiện chuột, bàn phím và các lệnh hệ thống (ví dụ: lệnh CMD, yêu cầu chụp màn hình) từ người dùng, đóng gói chúng thành các gói tin và gửi qua mạng đến Server. Đồng thời, nó nhận dữ liệu hình ảnh màn hình hoặc kết quả lệnh từ Server gửi về và hiển thị lên giao diện.
+\end{itemize}
+
+\subsection{Server (Máy bị điều khiển)}
+Đây là thành phần chạy ngầm trên các máy tính mục tiêu trong mạng LAN.
+\begin{itemize}
+    \item Vai trò: Ở trạng thái lắng nghe (Listening) tại một cổng TCP cố định, chờ đợi yêu cầu kết nối từ Client.
+    \item Chức năng: Khi nhận được lệnh từ Client, Server sẽ phân tích và thực thi lệnh đó ngay trên máy cục bộ (ví dụ: di chuyển con trỏ chuột thật, gõ phím, thực thi lệnh shell trong CMD). Đối với chức năng giám sát, Server chịu trách nhiệm chụp ảnh màn hình (Screenshot) liên tục, nén dữ liệu ảnh và gửi ngược trở lại cho Client.
+\end{itemize}
+\subsection{Kênh truyền thông (Communication Channel)}
+Sự giao tiếp giữa Client và Server được thực hiện thông qua môi trường mạng, cụ thể ở đây là mạng nội bộ (LAN) hoặc Internet.
+
+Hệ thống sử dụng Giao thức TCP/IP làm nền tảng truyền tải dữ liệu. TCP (Transmission Control Protocol) được lựa chọn thay vì UDP vì tính chất của ứng dụng điều khiển từ xa đòi hỏi độ tin cậy cao: mọi lệnh điều khiển phải đảm bảo được gửi đến nơi chính xác và đúng thứ tự, không được phép mất mát gói tin.
+
+\section{Giao thức truyền thông và Cơ chế hoạt động}
+
+\subsection{Lý do lựa chọn giao thức TCP}
+Trong tầng giao vận (Transport Layer) của bộ giao thức TCP/IP, hai giao thức phổ biến nhất là TCP (Transmission Control Protocol) và UDP (User Datagram Protocol).
+
+Đồ án này lựa chọn sử dụng Giao thức TCP vì các đặc điểm phù hợp với yêu cầu của ứng dụng điều khiển từ xa:
+\begin{itemize}
+    \item \textbf{Độ tin cậy cao (Reliability):} TCP đảm bảo dữ liệu gửi đi đến được đích chính xác, không bị mất gói tin hay sai lệch.
+    \item \textbf{Đúng thứ tự (Ordering):} Các gói tin đến đích theo đúng thứ tự gửi. Điều này rất quan trọng khi gửi các sự kiện chuột/phím liên tục.
+    \item \textbf{Kiểm soát luồng (Flow Control):} Giúp điều chỉnh tốc độ truyền dữ liệu phù hợp để tránh làm nghẽn mạng.
+\end{itemize}
+
+\subsection{Cơ chế bắt tay ba bước (Three-way Handshake)}
+Trước khi Client và Server có thể trao đổi dữ liệu, một kết nối ảo phải được thiết lập thông qua quy trình "Bắt tay ba bước". Đây là kiến thức cốt lõi của lập trình Socket TCP.
+
+\begin{enumerate}
+    \item \textbf{Bước 1 (SYN):} Client gửi một gói tin có cờ SYN (Synchronize) đến Server để yêu cầu mở kết nối.
+    \item \textbf{Bước 2 (SYN-ACK):} Server nhận được yêu cầu, gửi lại gói tin có cờ SYN và ACK (Acknowledge) để xác nhận.
+    \item \textbf{Bước 3 (ACK):} Client gửi gói tin ACK cuối cùng để xác nhận lại với Server. Lúc này kết nối được thiết lập (Established).
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    % Bạn hãy tìm ảnh sơ đồ bắt tay 3 bước trên mạng, lưu tên tcp-handshake.png vào folder images
+    \includegraphics[width=0.6\textwidth]{images/ThreeHandShack.jpg}
+    \caption{Quy trình bắt tay ba bước trong TCP}
+    \label{fig:tcp-handshake}
+\end{figure}
+
+\section{Các kỹ thuật và Lớp hỗ trợ trong .NET (C\#)}
+
+\subsection{Thư viện System.Net.Sockets}
+Nền tảng .NET Framework cung cấp namespace \texttt{System.Net.Sockets} giúp việc lập trình mạng trở nên đơn giản và hiệu quả hơn so với việc gọi trực tiếp các hàm API của hệ điều hành. Các lớp chính được sử dụng trong đồ án bao gồm:
+
+\subsubsection{Lớp TcpListener (Phía Server)}
+Lớp này được dùng để lắng nghe các kết nối từ Client.
+\begin{itemize}
+    \item \textbf{Khởi tạo:} \texttt{TcpListener(IPAddress, Port)} xác định địa chỉ và cổng lắng nghe.
+    \item \textbf{Start():} Bắt đầu lắng nghe các yêu cầu kết nối đến.
+    \item \textbf{AcceptTcpClient():} Đây là phương thức chặn (blocking). Nó sẽ tạm dừng luồng hiện tại cho đến khi có một Client kết nối đến, sau đó trả về một đối tượng \texttt{TcpClient} để giao tiếp.
+\end{itemize}
+
+\subsubsection{Lớp TcpClient (Phía Client \& Server)}
+Lớp này đại diện cho một kết nối TCP.
+\begin{itemize}
+    \item \textbf{Connect(IP, Port):} Được Client sử dụng để chủ động kết nối đến Server.
+    \item \textbf{GetStream():} Trả về đối tượng \texttt{NetworkStream}. Đây là "đường ống" dữ liệu, cho phép chúng ta đọc và ghi byte qua lại giữa hai máy.
+\end{itemize}
+
+\subsection{Kỹ thuật Đa luồng (Multi-threading)}
+Để Server có thể điều khiển và duy trì kết nối với nhiều máy tính cùng một lúc mà không bị "treo" giao diện, đồ án sử dụng kỹ thuật Đa luồng.
+
+Mỗi khi hàm \texttt{AcceptTcpClient()} chấp nhận một kết nối mới, Server sẽ khởi tạo một luồng (\texttt{Thread}) riêng biệt. Luồng này chịu trách nhiệm quản lý phiên làm việc với Client đó (nhận lệnh, gửi dữ liệu) cho đến khi ngắt kết nối, trong khi luồng chính (Main Thread) quay lại tiếp tục lắng nghe các kết nối mới.
+
+\subsection{Kỹ thuật Tuần tự hóa (Serialization)}
+Để truyền tải hình ảnh màn hình (Image) qua mạng, chúng ta không thể gửi trực tiếp đối tượng ảnh. Kỹ thuật tuần tự hóa được áp dụng để:
+\begin{enumerate}
+    \item Chuyển đổi ảnh (Bitmap) thành mảng byte (byte array).
+    \item Nén mảng byte để giảm kích thước (tăng tốc độ truyền).
+    \item Gửi mảng byte qua \texttt{NetworkStream}.
+    \item Tại phía nhận, thực hiện quy trình ngược lại (Deserialization) để tái tạo lại hình ảnh gốc.
+\end{enumerate}
